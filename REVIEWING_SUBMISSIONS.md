@@ -11,14 +11,16 @@
 
 员工通过 `.github/ISSUE_TEMPLATE/employee-comment.yml` 提交时，昵称、正文和审核说明会出现在表单标题下，图片或 PDF 是 GitHub 托管的附件。
 
-1. 正文和附件在 Issue 中同样属于公开内容；发现敏感信息时不要复制或扩散，先要求发布者编辑或删除。
-2. 审核通过后新建 `public/submissions/approved/issue-<Issue编号>-<短标识>/submission.json`。
-3. `displayName` 填自定义昵称，`body` 填评论正文，`type` 使用 `comment` 或 `material`。
-4. 把审核通过的附件下载到同一目录的 `evidence/` 下，改成安全文件名，并在 `evidence` 数组中逐项登记。
-5. 文件仍然只能是 PNG、JPG、JPEG、WEBP 或 PDF，大小和数量遵循投稿校验规则。
-6. 运行 `npm run validate:submissions` 和 `npm run build`，再按正常发布 PR 流程合并上线。
+1. 正文和附件在 Issue 中同样属于公开内容；发现敏感信息时不要添加通过标签，先要求发布者编辑或删除。
+2. 确认昵称、正文和每一张图片已经脱敏、内容适合公开后，由仓库拥有者给 Issue 添加 `approved` 标签。
+3. `Prepare publication PR from approved issue` 工作流会解析表单，把正文和评论中的图片转换为 `public/submissions/approved/issue-<Issue编号>/`。
+4. 工作流自动运行投稿校验和站点构建，将结果推送到 `automation/issue-<Issue编号>` 分支并创建 PR，然后给 Issue 添加 `ready-to-merge` 标签。
+5. 维护者检查 PR 中的实际文字和图片预览，确认没有新增信息后点击合并。PR 合并会关闭原 Issue，并触发 GitHub Pages 部署。
+6. 如果发布前需要修改，直接编辑 Issue 后移除并重新添加 `approved`，工作流会更新同一个自动化分支和 PR。
 
 Issue 里的“给审核者的补充说明”默认不公开，除非它也被明确写入 `body`。维护者在发布评论后可以关闭 Issue，并在关闭说明中注明对应页面记录。
+
+自动化不会把 Issue 里的任意链接当成附件下载：只接受 GitHub 托管的附件地址，并限制为 PNG、JPG、JPEG、WEBP、PDF 和规定的大小。下载失败、正文过短、缺少授权或类型不匹配时，工作流会停止，不会创建 PR。
 
 ## 每份材料的固定审核步骤
 

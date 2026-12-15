@@ -122,7 +122,7 @@ async function validateSubmission(folderRoot, folderName, approvalState) {
 
   const titleOk = checkText(data.title, 'title', displayPath, 2, 80)
   const nameOk = checkText(data.displayName, 'displayName', displayPath, 1, 30)
-  const bodyOk = checkText(data.body, 'body', displayPath, 10, 12000)
+  const bodyOk = checkText(data.body, 'body', displayPath, 2, 12000)
 
   if (typeof data.submittedAt !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.submittedAt)) {
     addError(displayPath, 'submittedAt 必须是 YYYY-MM-DD 格式')

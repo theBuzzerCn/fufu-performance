@@ -11,9 +11,9 @@
 3. 把已经脱敏的图片或 PDF 直接拖进附件栏。
 4. 勾选公开授权和隐私确认后提交。
 
-Issue 提交只进入审核队列，**不会直接显示在 GitHub Pages**。维护者审核通过后，会把昵称、评论和附件整理成公开投稿目录，再按后面的发布流程上线。GitHub Issue 本身是公开的，上传前仍然必须做好脱敏。
+Issue 提交只进入审核队列，**不会直接显示在 GitHub Pages**。维护者审核后，只需给 Issue 添加 `approved` 标签；GitHub Actions 会自动解析昵称、评论和附件，校验并创建发布 Pull Request。维护者检查生成的 PR 后点击合并即可上线。GitHub Issue 本身是公开的，上传前仍然必须做好脱敏。
 
-维护仓库时建议预先创建 `submission` 和 `pending-review` 两个标签；如果标签尚未创建，Issue 仍可提交，只是可能不会自动带上这两个标签。
+仓库需要预先创建 `submission`、`pending-review`、`approved` 和 `ready-to-merge` 标签。只有仓库拥有者手动添加 `approved` 才会触发自动 PR；机器账号不能直接触发发布。
 
 下面的 Git Pull Request 流程适合需要完整查看原始 JSON、批量提交材料或参与代码维护的贡献者，也是维护者最终发布使用的正式流程。
 
@@ -58,7 +58,7 @@ submissions/pending/<id>/
 | `title` | 2–80 个字符 |
 | `displayName` | 1–30 个字符，可使用“匿名劳动者” |
 | `submittedAt` | `YYYY-MM-DD` |
-| `body` | 10–12000 个字符，纯文本 |
+| `body` | 2–12000 个字符，纯文本 |
 | `tags` | 最多 5 个，每个不超过 20 个字符 |
 | `evidence` | 最多 8 份，每项格式为 `{ "label": "...", "file": "evidence/..." }` |
 | `consent` | 确认可以公开后再设为 `true` |

@@ -44,9 +44,9 @@ scripts/prepare-submissions.mjs    # 校验投稿并自动生成页面索引
 
 1. 最简单的方式是员工填写 GitHub“员工评论与图片投稿”Issue 表单，自定义昵称并拖入脱敏图片或 PDF。
 2. 需要完整 Git 流程的投稿者在 `submissions/pending/<id>/` 添加 `submission.json` 和脱敏附件，运行校验后发起 Pull Request。
-3. 维护者审核 Issue 或 Pull Request，把通过的内容整理到正式发布目录。
+3. 维护者审核 Issue 后添加 `approved` 标签，工作流会自动下载 GitHub 附件、生成投稿 JSON 并创建发布 PR。
 4. 投稿 PR 会先合并到待审核目录，此时仍不会公开；发布时从最新 `main` 把整个目录移入 `public/submissions/approved/<id>/` 并提交发布 PR。
-5. 发布 PR 合并到 `main` 后，`Deploy GitHub Pages` 工作流自动构建并发布。页面和投稿索引均从已批准目录生成，不需要手工维护两份数据。
+5. 发布 PR 合并到 `main` 后，`Deploy GitHub Pages` 工作流自动构建并发布。自动化 PR 会关闭原 Issue；页面和投稿索引均从已批准目录生成。
 
 仓库的 Pages Source 需要设为 **GitHub Actions**。在本地预览 GitHub 链接按钮时，可参照 `.env.example` 设置 `VITE_REPOSITORY_URL`；正式部署时工作流会自动设置仓库地址和 Pages 子路径。
 
