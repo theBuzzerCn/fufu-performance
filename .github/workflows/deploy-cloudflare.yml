@@ -1,0 +1,81 @@
+name: Deploy Cloudflare Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || vars.CLOUDFLARE_PAGES_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_PROJECT_NAME: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'fufu-performance' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate submissions
+        run: npm run validate:submissions
+
+      - name: Build for the Cloudflare Pages root
+        env:
+          VITE_BASE_PATH: /
+          VITE_REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: npm run build
+
+      - name: Ensure Cloudflare Pages project exists
+        shell: bash
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$CLOUDFLARE_PROJECT_NAME"
+          status=$(curl -sS -o /tmp/cf-project.json -w '%{http_code}' \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            -H "Content-Type: application/json" \
+            "$api")
+
+          if [ "$status" = "200" ]; then
+            echo "Cloudflare Pages project already exists."
+            exit 0
+          fi
+
+          if [ "$status" != "404" ]; then
+            cat /tmp/cf-project.json
+            exit 1
+          fi
+
+          create_payload=$(printf '{"name":"%s","production_branch":"main"}' "$CLOUDFLARE_PROJECT_NAME")
+          create_status=$(curl -sS -o /tmp/cf-project-create.json -w '%{http_code}' \
+            -X POST \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data "$create_payload" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects")
+
+          if [ "$create_status" != "200" ]; then
+            cat /tmp/cf-project-create.json
+            exit 1
+          fi
+
+          echo "Cloudflare Pages project created."
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=${{ env.CLOUDFLARE_PROJECT_NAME }} --branch=main

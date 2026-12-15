@@ -1660,6 +1660,27 @@ mark {
   font-family: var(--mono);
 }
 
+.access-mirror-note {
+  max-width: 880px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  color: #d8efff;
+  background: rgba(157, 220, 255, 0.1);
+  border: 1px solid rgba(174, 227, 255, 0.34);
+  border-left: 4px solid #9ddcff;
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+
+.access-mirror-note a {
+  color: #fff;
+  font-family: var(--mono);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
 .foot-note {
   color: #9dbfd7;
 }
@@ -1937,6 +1958,10 @@ mark {
 /* ---------- Print ---------- */
 @media print {
   .campaign-header {
+    display: none !important;
+  }
+
+  .access-mirror-note {
     display: none !important;
   }
 

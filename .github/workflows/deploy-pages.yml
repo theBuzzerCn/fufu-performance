@@ -20,6 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VITE_REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+      VITE_CLOUDFLARE_MIRROR_URL: ${{ vars.CLOUDFLARE_PAGES_URL }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4

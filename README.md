@@ -26,6 +26,7 @@ npm run preview
 - 公开材料与留言：按类型筛选已审核内容，文字只按纯文本渲染，附件支持图片和 PDF。
 - 评论区优先展示：员工评论位于首屏后的第一个内容区，最新一条使用置顶大卡突出显示。
 - 简化投稿表单：GitHub Issue 表单支持自定义昵称、评论正文和直接拖入脱敏图片或 PDF。
+- 双静态镜像：GitHub Pages 为主站，Cloudflare Pages 可按独立根路径部署；底部只在实际部署成功后显示备用地址。
 - Git 审核发布：投稿先放在待审核目录，维护者移入已批准目录并合并后自动上线。
 - 响应式界面：包含桌面、手机和打印样式。
 - 入场动画：使用 `IntersectionObserver`，沿用原站效果。
@@ -64,6 +65,8 @@ scripts/prepare-submissions.mjs    # 校验投稿并自动生成页面索引
 5. 发布 PR 合并到 `main` 后，`Deploy GitHub Pages` 工作流自动构建并发布。页面和投稿索引均从已批准目录生成，不需要手工维护两份数据。
 
 仓库的 Pages Source 需要设为 **GitHub Actions**。在本地预览 GitHub 链接按钮时，可参照 `.env.example` 设置 `VITE_REPOSITORY_URL`；正式部署时工作流会自动设置仓库地址和 Pages 子路径。
+
+Cloudflare Pages 备用镜像的准备、授权、仓库变量和上线步骤见 [CLOUDFLARE.md](CLOUDFLARE.md)。GitHub Pages 构建会读取仓库变量 `CLOUDFLARE_PAGES_URL`，仅在 Cloudflare 地址实际部署成功后把备用入口写入页脚。
 
 ## 建议的功能路线
 

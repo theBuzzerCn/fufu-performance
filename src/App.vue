@@ -12,6 +12,9 @@ import approvedSubmissions from './generated/submissions.json'
 
 const PROOF_STORAGE_KEY = 'fufu-perf-proof-v1'
 const repositoryUrl = (import.meta.env.VITE_REPOSITORY_URL || '').replace(/\/+$/, '')
+const cloudflareMirrorUrl = (import.meta.env.VITE_CLOUDFLARE_MIRROR_URL || '')
+  .trim()
+  .replace(/\/+$/, '')
 const submissionTemplateUrl = `${import.meta.env.BASE_URL}submission-template.json`
 const contributionGuideUrl = repositoryUrl ? `${repositoryUrl}/blob/main/CONTRIBUTING.md` : ''
 const contributeUrl = repositoryUrl ? `${repositoryUrl}/fork` : ''
@@ -940,6 +943,16 @@ onBeforeUnmount(() => {
   <footer class="foot">
     <div class="wrap foot-inner">
       <p class="foot-main">绩效工资 · 克扣维权信息页</p>
+      <p v-if="cloudflareMirrorUrl" class="access-mirror-note">
+        如 GitHub Pages 无法访问，可切换至已配置的 Cloudflare Pages 镜像：
+        <a
+          :href="cloudflareMirrorUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {{ cloudflareMirrorUrl }}
+        </a>
+      </p>
       <p class="foot-note">
         本页由劳动者自发整理发布，用于普及劳动报酬相关法律规定与维权途径，不隶属于任何机构，不代表任何官方立场。
         页面所列法律条文为公开法律文本摘录，金额测算为估算，<strong>仅供维权参考，不构成法律意见</strong>；
