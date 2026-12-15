@@ -44,8 +44,8 @@ scripts/prepare-submissions.mjs    # 校验投稿并自动生成页面索引
 基本流程：
 
 1. 员工只填写 GitHub“员工评论与图片投稿”Issue 表单，自定义昵称、评论，并直接上传脱敏图片或 PDF；不需要 Git 或 Pull Request。
-2. 维护者审核 Issue 后添加 `approved` 标签，工作流自动下载 GitHub 附件、生成投稿 JSON 并创建内部发布 PR。
-3. 维护者检查自动生成的 PR 后合并；PR 会关闭原 Issue，并触发 GitHub Pages 自动部署。
+2. 维护者审核 Issue 后添加 `approved` 标签；工作流每 10 分钟扫描一轮，把同一轮全部投稿放进一个批次分支，只创建一个 PR。
+3. 维护者检查批次 PR 后合并一次即可；PR 会关闭本轮全部 Issue，只触发一次 GitHub Pages 和 Cloudflare Pages 部署。
 
 仓库的 Pages Source 需要设为 **GitHub Actions**。在本地预览 GitHub 链接按钮时，可参照 `.env.example` 设置 `VITE_REPOSITORY_URL`；正式部署时工作流会自动设置仓库地址和 Pages 子路径。
 

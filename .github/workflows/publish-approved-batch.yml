@@ -1,0 +1,190 @@
+name: Scan approved issues and prepare batch PR
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: approved-issue-batch-publication
+  cancel-in-progress: false
+
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: automation/batch-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Collect approved issues
+        id: collect
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          numbers=$(gh issue list \
+            --repo "$GITHUB_REPOSITORY" \
+            --label approved \
+            --state open \
+            --limit 100 \
+            --json number \
+            --jq '.[].number' \
+            | sort -n \
+            | paste -sd, -)
+
+          if [ -z "$numbers" ]; then
+            echo "has_issues=false" >> "$GITHUB_OUTPUT"
+            echo "No open issues are waiting for publication."
+            exit 0
+          fi
+
+          count=$(awk -F, '{print NF}' <<< "$numbers")
+          echo "has_issues=true" >> "$GITHUB_OUTPUT"
+          echo "issue_numbers=$numbers" >> "$GITHUB_OUTPUT"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          echo "Found $count approved issue(s): $numbers"
+
+      - name: Create batch branch and install dependencies
+        if: steps.collect.outputs.has_issues == 'true'
+        shell: bash
+        run: |
+          git fetch origin main
+          git checkout -B "$BRANCH" origin/main
+          npm ci
+
+      - name: Convert every approved issue
+        if: steps.collect.outputs.has_issues == 'true'
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBERS: ${{ steps.collect.outputs.issue_numbers }}
+        run: |
+          IFS=',' read -ra issue_list <<< "$ISSUE_NUMBERS"
+          for issue_number in "${issue_list[@]}"; do
+            echo "Importing issue #$issue_number"
+            ISSUE_NUMBER="$issue_number" node scripts/import-approved-issue.mjs
+          done
+
+      - name: Validate generated submissions
+        if: steps.collect.outputs.has_issues == 'true'
+        run: npm run validate:submissions
+
+      - name: Build site
+        if: steps.collect.outputs.has_issues == 'true'
+        run: npm run build
+
+      - name: Commit batch and push branch
+        if: steps.collect.outputs.has_issues == 'true'
+        id: commit
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/submissions/approved
+
+          if git diff --cached --quiet; then
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+            echo "All selected issues are already identical to main."
+            exit 0
+          fi
+
+          count='${{ steps.collect.outputs.count }}'
+          git commit -m "Publish ${count} approved employee comment(s)"
+          git push -u origin "$BRANCH"
+          echo "has_changes=true" >> "$GITHUB_OUTPUT"
+
+      - name: Create one batch Pull Request
+        if: >-
+          steps.collect.outputs.has_issues == 'true' &&
+          steps.commit.outputs.has_changes == 'true'
+        id: pr
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBERS: ${{ steps.collect.outputs.issue_numbers }}
+        run: |
+          body_file="$RUNNER_TEMP/batch-pr-body.md"
+          {
+            echo "This PR publishes one scanned batch of approved employee comments."
+            echo
+            echo "Review checklist:"
+            echo
+            echo "- [ ] Check every nickname and plain-text comment"
+            echo "- [ ] Inspect every image or PDF for personal information"
+            echo "- [ ] Confirm the generated JSON and successful preview build"
+            echo
+            IFS=',' read -ra issue_list <<< "$ISSUE_NUMBERS"
+            for issue_number in "${issue_list[@]}"; do
+              echo "Closes #${issue_number}"
+            done
+            echo
+            echo "<!-- batch-issues:${ISSUE_NUMBERS} -->"
+          } > "$body_file"
+
+          count='${{ steps.collect.outputs.count }}'
+          pr_url=$(gh pr create \
+            --repo "$GITHUB_REPOSITORY" \
+            --base main \
+            --head "$BRANCH" \
+            --title "Publish ${count} approved employee comment(s)" \
+            --body-file "$body_file")
+          echo "url=$pr_url" >> "$GITHUB_OUTPUT"
+
+      - name: Close issues whose exact content is already on main
+        if: >-
+          steps.collect.outputs.has_issues == 'true' &&
+          steps.commit.outputs.has_changes != 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBERS: ${{ steps.collect.outputs.issue_numbers }}
+        run: |
+          IFS=',' read -ra issue_list <<< "$ISSUE_NUMBERS"
+          for issue_number in "${issue_list[@]}"; do
+            gh issue edit "$issue_number" \
+              --repo "$GITHUB_REPOSITORY" \
+              --remove-label approved \
+              --add-label published
+            gh issue close "$issue_number" \
+              --repo "$GITHUB_REPOSITORY" \
+              --reason completed
+          done
+
+      - name: Mark issues as queued for the batch PR
+        if: >-
+          steps.collect.outputs.has_issues == 'true' &&
+          steps.commit.outputs.has_changes == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBERS: ${{ steps.collect.outputs.issue_numbers }}
+        run: |
+          IFS=',' read -ra issue_list <<< "$ISSUE_NUMBERS"
+          for issue_number in "${issue_list[@]}"; do
+            gh issue edit "$issue_number" \
+              --repo "$GITHUB_REPOSITORY" \
+              --remove-label approved \
+              --add-label queued-for-publication \
+              --add-label ready-to-merge
+          done
+
+      - name: Report batch result
+        if: steps.collect.outputs.has_issues == 'true'
+        run: |
+          echo "Batch PR: ${{ steps.pr.outputs.url }}"

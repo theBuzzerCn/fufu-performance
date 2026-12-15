@@ -38,14 +38,16 @@ GitHub Issue 本身是公开的。以下信息不要出现在昵称、正文、�
 
 1. 仓库拥有者检查文字、图片和授权信息。
 2. 确认可以公开后，拥有者给 Issue 添加 `approved` 标签。
-3. GitHub Actions 自动解析自定义昵称、评论和 GitHub 托管附件。
-4. Action 自动生成投稿目录并创建 Pull Request，给 Issue 添加 `ready-to-merge` 标签。
-5. 拥有者检查自动生成的 PR，然后点击合并。
-6. 合并后 Issue 自动关闭，GitHub Pages 自动部署，评论显示在网站首页。
+3. GitHub Actions 每 10 分钟扫描一次仍带 `approved` 的开放 Issue。
+4. 同一轮扫描到的多条投稿会统一生成到一个批次分支，只创建一个 Pull Request。
+5. 创建 PR 后，Issue 会从 `approved` 改为 `queued-for-publication`，并添加 `ready-to-merge`，防止下一轮重复处理。
+6. 拥有者检查这一个批次 PR，然后点击一次合并。PR 会关闭本轮全部 Issue，并只触发一次 GitHub Pages 与 Cloudflare Pages 部署。
 
 员工不需要参与 Pull Request。Pull Request 只在管理员审核后由自动化流程创建。
 
-如果发布前需要修改，可以编辑 Issue，然后移除并重新添加 `approved` 标签；自动化会更新已有分支和 PR。
+如果发布前需要修改，可以编辑 Issue，关闭旧的批次 PR，移除 `queued-for-publication` 后重新添加 `approved`。下一轮扫描会把它放入新的批次。
+
+GitHub 的计划任务在平台繁忙时可能比 10 分钟稍晚执行。也可以在 Actions 页面手动运行 `Scan approved issues and prepare batch PR`，无需等到下一轮。
 
 ## 五、隐私说明
 

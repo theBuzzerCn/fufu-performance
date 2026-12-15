@@ -13,14 +13,17 @@
 
 1. 正文和附件在 Issue 中同样属于公开内容；发现敏感信息时不要添加通过标签，先要求发布者编辑或删除。
 2. 确认昵称、正文和每一张图片已经脱敏、内容适合公开后，由仓库拥有者给 Issue 添加 `approved` 标签。
-3. `Prepare publication PR from approved issue` 工作流会解析表单，把正文和评论中的图片转换为 `public/submissions/approved/issue-<Issue编号>/`。
-4. 工作流自动运行投稿校验和站点构建，将结果推送到 `automation/issue-<Issue编号>` 分支并创建 PR，然后给 Issue 添加 `ready-to-merge` 标签。
-5. 维护者检查 PR 中的实际文字和图片预览，确认没有新增信息后点击合并。PR 合并会关闭原 Issue，并触发 GitHub Pages 部署。
-6. 如果发布前需要修改，直接编辑 Issue 后移除并重新添加 `approved`，工作流会更新同一个自动化分支和 PR。
+3. `Scan approved issues and prepare batch PR` 工作流每 10 分钟扫描所有仍带 `approved` 的开放 Issue，把它们转换成各自的 `public/submissions/approved/issue-<Issue编号>/`。
+4. 同一轮扫描的全部投稿放在一个 `automation/batch-*` 分支中，只创建一个 PR。PR 正文会列出全部 `Closes #编号`。
+5. PR 创建成功后，工作流把本轮 Issue 的 `approved` 改为 `queued-for-publication`，并添加 `ready-to-merge`。
+6. 维护者只需检查这一个批次 PR。合并后本轮 Issue 全部关闭，只触发一次 GitHub Pages 和 Cloudflare Pages 部署。
+7. 如果发布前需要修改，关闭当前批次 PR，编辑 Issue，移除 `queued-for-publication` 后重新添加 `approved`，等待下一轮扫描。
 
 Issue 里的“给审核者的补充说明”默认不公开，除非它也被明确写入 `body`。维护者在发布评论后可以关闭 Issue，并在关闭说明中注明对应页面记录。
 
-自动化不会把 Issue 里的任意链接当成附件下载：只接受 GitHub 托管的附件地址，并限制为 PNG、JPG、JPEG、WEBP、PDF 和规定的大小。下载失败、正文过短、缺少授权或类型不匹配时，工作流会停止，不会创建 PR。
+自动化不会把 Issue 里的任意链接当成附件下载：只接受 GitHub 托管的附件地址，并限制为 PNG、JPG、JPEG、WEBP、PDF 和规定的大小。下载失败、正文过短、缺少授权或类型不匹配时，整轮扫描会停止、Issue 标签不会改为已排队，修正后下一轮会重试。
+
+GitHub 的 10 分钟计划任务可能因平台负载稍有延迟。需要立即发布时可以手动运行该工作流。
 
 ## 每份材料的固定审核步骤
 
