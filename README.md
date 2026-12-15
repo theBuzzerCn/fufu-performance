@@ -8,7 +8,8 @@
 - 证据清单：12 个勾选项保存在浏览器 `localStorage`，不上传数据。
 - 分享与存档：支持复制当前链接、打印或另存为 PDF。
 - 公开材料与留言：按类型筛选已审核内容，文字只按纯文本渲染，附件支持图片和 PDF。
-- 评论区优先展示：员工评论位于首屏后的第一个内容区，最新一条使用置顶大卡突出显示。
+- 双页面结构：首页只展示员工评论和投稿说明；计算器、法条、行动步骤与证据清单放在独立的“维权指南”页面。
+- 评论区优先展示：首页直接进入评论内容，最新一条使用置顶大卡突出显示，后续评论使用全宽大卡。
 - 简化投稿表单：GitHub Issue 表单支持自定义昵称、评论正文和直接拖入脱敏图片或 PDF。
 - 双静态镜像：GitHub Pages 为主站，Cloudflare Pages 可按独立根路径部署；底部只在实际部署成功后显示备用地址。
 - Git 审核发布：投稿先放在待审核目录，维护者移入已批准目录并合并后自动上线。
@@ -42,11 +43,9 @@ scripts/prepare-submissions.mjs    # 校验投稿并自动生成页面索引
 
 基本流程：
 
-1. 最简单的方式是员工填写 GitHub“员工评论与图片投稿”Issue 表单，自定义昵称并拖入脱敏图片或 PDF。
-2. 需要完整 Git 流程的投稿者在 `submissions/pending/<id>/` 添加 `submission.json` 和脱敏附件，运行校验后发起 Pull Request。
-3. 维护者审核 Issue 后添加 `approved` 标签，工作流会自动下载 GitHub 附件、生成投稿 JSON 并创建发布 PR。
-4. 投稿 PR 会先合并到待审核目录，此时仍不会公开；发布时从最新 `main` 把整个目录移入 `public/submissions/approved/<id>/` 并提交发布 PR。
-5. 发布 PR 合并到 `main` 后，`Deploy GitHub Pages` 工作流自动构建并发布。自动化 PR 会关闭原 Issue；页面和投稿索引均从已批准目录生成。
+1. 员工只填写 GitHub“员工评论与图片投稿”Issue 表单，自定义昵称、评论，并直接上传脱敏图片或 PDF；不需要 Git 或 Pull Request。
+2. 维护者审核 Issue 后添加 `approved` 标签，工作流自动下载 GitHub 附件、生成投稿 JSON 并创建内部发布 PR。
+3. 维护者检查自动生成的 PR 后合并；PR 会关闭原 Issue，并触发 GitHub Pages 自动部署。
 
 仓库的 Pages Source 需要设为 **GitHub Actions**。在本地预览 GitHub 链接按钮时，可参照 `.env.example` 设置 `VITE_REPOSITORY_URL`；正式部署时工作流会自动设置仓库地址和 Pages 子路径。
 

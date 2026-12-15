@@ -1,5 +1,6 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import CommentsPage from './components/CommentsPage.vue'
 import {
   conditions,
   laws,
@@ -15,45 +16,43 @@ const repositoryUrl = (import.meta.env.VITE_REPOSITORY_URL || '').replace(/\/+$/
 const cloudflareMirrorUrl = (import.meta.env.VITE_CLOUDFLARE_MIRROR_URL || '')
   .trim()
   .replace(/\/+$/, '')
-const submissionTemplateUrl = `${import.meta.env.BASE_URL}submission-template.json`
-const contributionGuideUrl = repositoryUrl ? `${repositoryUrl}/blob/main/CONTRIBUTING.md` : ''
-const contributeUrl = repositoryUrl ? `${repositoryUrl}/fork` : ''
 const commentSubmissionUrl = repositoryUrl
   ? `${repositoryUrl}/issues/new?template=employee-comment.yml&title=${encodeURIComponent('[员工评论] ')}`
   : ''
-
-const submissionTypeOptions = [
-  { value: 'all', label: '全部' },
-  { value: 'comment', label: '文字留言' },
-  { value: 'case', label: '个案记录' },
-  { value: 'material', label: '材料线索' },
-]
-const submissionTypeLabels = {
-  comment: '文字留言',
-  case: '个案记录',
-  material: '材料线索',
-}
-const selectedSubmissionType = ref('all')
 
 const employeeComments = computed(() =>
   approvedSubmissions.filter((item) => item.type === 'comment'),
 )
 
-const filteredSubmissions = computed(() => {
-  if (selectedSubmissionType.value === 'all') return approvedSubmissions
-  return approvedSubmissions.filter((item) => item.type === selectedSubmissionType.value)
-})
+function parseRoute(hash) {
+  const raw = String(hash || '').replace(/^#\/?/, '')
+  const [pagePart, sectionPart] = raw.split('/').filter(Boolean)
+  const page = pagePart === 'rights' ? 'rights' : 'comments'
+  const section = page === 'rights'
+    ? (sectionPart && sectionPart !== 'rights' ? sectionPart : '')
+    : (pagePart === 'comments' ? (sectionPart || '') : '')
+  return { page, section }
+}
 
-const submissionTypeCounts = computed(() =>
-  Object.fromEntries(
-    submissionTypeOptions.map(({ value }) => [
-      value,
-      value === 'all'
-        ? approvedSubmissions.length
-        : approvedSubmissions.filter((item) => item.type === value).length,
-    ]),
-  ),
-)
+const route = reactive(parseRoute(window.location.hash))
+const isCommentsPage = computed(() => route.page === 'comments')
+const isRightsPage = computed(() => route.page === 'rights')
+
+function syncRoute() {
+  Object.assign(route, parseRoute(window.location.hash))
+  nextTick(() => {
+    const targetId = route.section === 'guide' ? 'comment-guide' : route.section
+    const target = targetId ? document.getElementById(targetId) : null
+    const root = document.documentElement
+    root.style.scrollBehavior = 'auto'
+    if (target) {
+      const top = target.getBoundingClientRect().top + window.scrollY - 20
+      window.scrollTo(0, top)
+    } else {
+      window.scrollTo(0, 0)
+    }
+  })
+}
 
 function publicAssetUrl(relativePath) {
   const base = import.meta.env.BASE_URL.endsWith('/')
@@ -200,6 +199,7 @@ async function copyPageLink() {
 
 function setupRevealAnimation() {
   if (!('IntersectionObserver' in window)) return
+  revealObserver?.disconnect()
 
   const targets = document.querySelectorAll(
     '.tri-card, .trick, .ask, .steps li, .phone, .badge, .stamp, .formula, .proof-tip',
@@ -226,11 +226,23 @@ function setupRevealAnimation() {
 
 onMounted(() => {
   loadProofs()
+  window.addEventListener('hashchange', syncRoute)
+  syncRoute()
+  if (isRightsPage.value) setupRevealAnimation()
+})
+
+watch(isRightsPage, async (active) => {
+  if (!active) {
+    revealObserver?.disconnect()
+    return
+  }
+  await nextTick()
   setupRevealAnimation()
 })
 
 onBeforeUnmount(() => {
   revealObserver?.disconnect()
+  window.removeEventListener('hashchange', syncRoute)
   window.clearTimeout(toastTimer)
 })
 </script>
@@ -250,24 +262,48 @@ onBeforeUnmount(() => {
       </div>
     </div>
     <div class="campaign-bar">
-      <a class="campaign-brand" href="#top" aria-label="绩效权益行动页首页">
+      <a class="campaign-brand" href="#/comments" aria-label="员工评论首页">
         <img src="./assets/ffcs-logo.png" alt="" />
         <span>FFCS / 绩效权益行动页</span>
       </a>
       <span class="campaign-stamp">劳动者自发整理</span>
       <nav class="campaign-nav" aria-label="页面导航">
-        <a href="#voices-top">评论</a>
-        <a href="#what">认定</a>
-        <a href="#calc">算账</a>
-        <a href="#laws">依据</a>
-        <a href="#act">行动</a>
-        <a href="#proof">证据</a>
-        <a href="#voices">材料</a>
+        <a
+          class="nav-page-link"
+          href="#/comments"
+          :class="{ active: isCommentsPage }"
+        >
+          员工评论
+        </a>
+        <a
+          class="nav-page-link"
+          href="#/rights"
+          :class="{ active: isRightsPage }"
+        >
+          维权指南
+        </a>
+        <template v-if="isRightsPage">
+          <span class="nav-divider" aria-hidden="true"></span>
+          <a class="nav-section-link" href="#/rights/what">认定</a>
+          <a class="nav-section-link" href="#/rights/calc">算账</a>
+          <a class="nav-section-link" href="#/rights/laws">依据</a>
+          <a class="nav-section-link" href="#/rights/act">行动</a>
+          <a class="nav-section-link" href="#/rights/proof">证据</a>
+          <a class="nav-section-link" href="#/rights/call">电话</a>
+        </template>
       </nav>
     </div>
   </header>
 
-  <main>
+  <CommentsPage
+    v-if="isCommentsPage"
+    :comments="employeeComments"
+    :submission-url="commentSubmissionUrl"
+    :format-date="formatSubmissionDate"
+    :asset-url="publicAssetUrl"
+  />
+
+  <main v-else class="rights-page">
   <section id="top" class="hero campaign-hero">
     <div class="wrap">
       <div class="campaign-hero-meta">
@@ -287,8 +323,8 @@ onBeforeUnmount(() => {
           <strong>评分依据在哪？计算过程在哪？扣款制度又是谁定的？</strong>
         </p>
         <div class="hero-cta">
-          <a class="btn btn-solid" href="#calc">先把账算清楚</a>
-          <a class="btn btn-line" href="#ask">看他们该回答什么</a>
+          <a class="btn btn-solid" href="#/rights/calc">先把账算清楚</a>
+          <a class="btn btn-line" href="#/rights/ask">看他们该回答什么</a>
         </div>
       </div>
 
@@ -321,140 +357,6 @@ onBeforeUnmount(() => {
         <div class="badge">
           <strong>可追溯</strong>
           <span>工资凭证须保存两年</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="voices-top" class="paper employee-voices">
-    <div class="wrap">
-      <div class="kicker">
-        <span class="kicker-num">00</span>员工评论 · 置顶展示
-      </div>
-      <h2 class="h2">一个人的声音会被忽略，<br />一群人的声音就是答案。</h2>
-      <p class="lede">
-        每一个被悄悄改低的系数、每一句说不清的“综合评定”，都不该只留在自己的工资条里。
-        说出来不是逞强，而是让同样经历的人知道：你不是一个人。我们需要每个人的力量，
-        需要你的那一句话。
-      </p>
-
-      <div class="front-submit-guide">
-        <div class="front-submit-title">
-          <span>你的经历，就是别人的勇气</span>
-          <h3>别让沉默替你接受那个数字。写下一句话，让更多人听见。</h3>
-          <p>
-            不需要先学 Git。填一个想用的昵称，写下亲历的经过、一个具体问题，或者一张已经脱敏的截图。
-            一个人的经历也许会被当作个例，但每个人的声音放在一起，就无法再被假装没看见。
-          </p>
-        </div>
-
-        <ol class="front-submit-steps">
-          <li>
-            <b>1</b>
-            <span><strong>留下你的称呼</strong>可以匿名，也可以用一个代表自己的化名。</span>
-          </li>
-          <li>
-            <b>2</b>
-            <span><strong>说出你的经历</strong>写下一个数字、一段经过，或一句你一直想问的话。</span>
-          </li>
-          <li>
-            <b>3</b>
-            <span><strong>让证据被看见</strong>可以拖入已遮盖姓名、头像、工号和二维码的图片或 PDF。</span>
-          </li>
-        </ol>
-
-        <div class="front-submit-actions">
-          <a
-            v-if="commentSubmissionUrl"
-            class="btn btn-solid"
-            :href="commentSubmissionUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            打开评论投稿表单 →
-          </a>
-          <span v-else class="front-submit-pending">
-            部署到 GitHub 后启用“一键打开投稿表单”
-          </span>
-          <a class="front-submit-git-link" href="#contribute">
-            熟悉 Git？查看仓库提交方式
-          </a>
-        </div>
-      </div>
-
-      <div
-        v-if="employeeComments.length"
-        class="employee-comment-grid"
-        :class="{ single: employeeComments.length === 1 }"
-      >
-        <article
-          v-for="(comment, index) in employeeComments"
-          :key="comment.id"
-          class="employee-comment-card"
-          :class="{ featured: index === 0 }"
-        >
-          <span class="comment-quote-mark" aria-hidden="true">“</span>
-          <header class="comment-meta">
-            <span>{{ index === 0 ? '置顶员工评论' : '员工评论' }}</span>
-            <time :datetime="comment.submittedAt">
-              {{ formatSubmissionDate(comment.submittedAt) }}
-            </time>
-          </header>
-
-          <blockquote>
-            <p>{{ comment.body }}</p>
-          </blockquote>
-
-          <div v-if="comment.evidence.length" class="comment-evidence">
-            <template v-for="asset in comment.evidence" :key="asset.url">
-              <a
-                v-if="asset.mediaType === 'image'"
-                :href="publicAssetUrl(asset.url)"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <img
-                  :src="publicAssetUrl(asset.url)"
-                  :alt="asset.label"
-                  loading="lazy"
-                />
-                <span>{{ asset.label }}</span>
-              </a>
-              <a
-                v-else
-                class="comment-evidence-file"
-                :href="publicAssetUrl(asset.url)"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <b>PDF</b>
-                <span>{{ asset.label }}</span>
-              </a>
-            </template>
-          </div>
-
-          <footer class="comment-footer">
-            <strong>{{ comment.displayName }}</strong>
-            <span v-if="comment.tags.length" class="comment-tags">
-              <i v-for="tag in comment.tags" :key="tag">#{{ tag }}</i>
-            </span>
-            <span v-if="comment.evidence.length" class="comment-attachment-note">
-              附 {{ comment.evidence.length }} 份公开材料
-            </span>
-          </footer>
-        </article>
-      </div>
-
-      <div v-else class="employee-comment-empty">
-        <span aria-hidden="true">“</span>
-        <strong>这里还缺你的那一句话</strong>
-        <p>
-          沉默不会让不合理的扣款消失。把你亲历的经过写下来，哪怕只是一个数字、一个疑问，
-          也可能让同样经历的人不再怀疑自己。我们需要每个人的声音，也需要你的声音。
-        </p>
-        <div>
-          <a href="#contribute">查看怎样提交评论</a>
-          <a href="#voices">查看完整公开记录</a>
         </div>
       </div>
     </div>
@@ -729,172 +631,6 @@ onBeforeUnmount(() => {
     </div>
   </section>
 
-  <section id="voices" class="paper submissions-section">
-    <div class="wrap">
-      <div class="kicker">
-        <span class="kicker-num">08</span>公开材料与留言
-      </div>
-      <h2 class="h2">把遭遇写下来，别让它只留在工资条里</h2>
-      <p class="lede">
-        这里只展示经过人工审核并合并进主分支的留言与材料。文字按纯文本呈现；
-        图片和 PDF 来自公开仓库，提交者应事先遮盖姓名、工号、账号、二维码等个人信息。
-      </p>
-
-      <div class="submission-toolbar">
-        <div class="submission-filters" role="group" aria-label="筛选公开内容">
-          <button
-            v-for="option in submissionTypeOptions"
-            :key="option.value"
-            type="button"
-            :class="{ active: selectedSubmissionType === option.value }"
-            :aria-pressed="selectedSubmissionType === option.value"
-            @click="selectedSubmissionType = option.value"
-          >
-            {{ option.label }}
-            <span>{{ submissionTypeCounts[option.value] }}</span>
-          </button>
-        </div>
-        <span class="submission-total">
-          已审核公开 <strong>{{ approvedSubmissions.length }}</strong> 条
-        </span>
-      </div>
-
-      <div v-if="filteredSubmissions.length" class="submission-grid">
-        <article
-          v-for="item in filteredSubmissions"
-          :key="item.id"
-          class="submission-card"
-        >
-          <header class="submission-card-head">
-            <span class="submission-type">{{ submissionTypeLabels[item.type] }}</span>
-            <time :datetime="item.submittedAt">
-              {{ formatSubmissionDate(item.submittedAt) }}
-            </time>
-          </header>
-
-          <h3>{{ item.title }}</h3>
-          <p class="submission-byline">提交者：{{ item.displayName }}</p>
-          <p class="submission-body">{{ item.body }}</p>
-
-          <div v-if="item.tags.length" class="submission-tags">
-            <span v-for="tag in item.tags" :key="tag">#{{ tag }}</span>
-          </div>
-
-          <div v-if="item.evidence.length" class="submission-evidence">
-            <template v-for="asset in item.evidence" :key="asset.url">
-              <a
-                v-if="asset.mediaType === 'image'"
-                class="submission-image"
-                :href="publicAssetUrl(asset.url)"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <img
-                  :src="publicAssetUrl(asset.url)"
-                  :alt="asset.label"
-                  loading="lazy"
-                />
-                <span>{{ asset.label }}</span>
-              </a>
-              <a
-                v-else
-                class="submission-file"
-                :href="publicAssetUrl(asset.url)"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <b>PDF</b>
-                <span>{{ asset.label }}</span>
-              </a>
-            </template>
-          </div>
-        </article>
-      </div>
-
-      <div v-else class="submission-empty">
-        <strong>
-          {{ approvedSubmissions.length ? '这个分类暂时没有公开内容' : '还没有审核通过的内容' }}
-        </strong>
-        <p>下一份出现在这里的材料，可能就来自正在经历同样遭遇的劳动者。</p>
-        <a href="#contribute">查看怎样用 Git 提交</a>
-      </div>
-
-      <div id="contribute" class="contribute-panel">
-        <div class="contribute-copy">
-          <span class="contribute-label">GIT · PULL REQUEST · GITHUB PAGES</span>
-          <h3>不用登录表单，不给服务器塞个人信息</h3>
-          <p>
-            网页只负责生成公开页面。提交者通过 Git 增加一个包含
-            <code>submission.json</code> 和附件的文件夹，再发起 Pull Request；
-            页面中不提供直接上传，避免把未经审核的内容直接发布出去。
-          </p>
-        </div>
-
-        <ol class="contribute-steps">
-          <li>
-            <b>01</b>
-            <span>Fork 仓库并新建分支：<code>submission/你的-id</code>。</span>
-          </li>
-          <li>
-            <b>02</b>
-            <span>
-              复制模板到 <code>submissions/pending/你的-id/submission.json</code>，
-              把遮盖后的材料放进同一文件夹。
-            </span>
-          </li>
-          <li>
-            <b>03</b>
-            <span>
-              运行 <code>npm ci</code>、<code>npm run validate:submissions</code>
-              和 <code>npm run build</code>，确认没有校验错误。
-            </span>
-          </li>
-          <li>
-            <b>04</b>
-            <span>
-              提交 Pull Request。维护者审核后把整个文件夹移到
-              <code>public/submissions/approved/</code>；合并到主分支后自动上线。
-            </span>
-          </li>
-        </ol>
-
-        <div class="contribute-actions">
-          <a
-            class="btn btn-solid"
-            :href="submissionTemplateUrl"
-            download="submission-template.json"
-          >
-            下载 JSON 模板
-          </a>
-          <a
-            v-if="contributionGuideUrl"
-            class="btn btn-line"
-            :href="contributionGuideUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            阅读提交规范
-          </a>
-          <a
-            v-if="contributeUrl"
-            class="btn btn-line"
-            :href="contributeUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            前往 GitHub 提交
-          </a>
-        </div>
-
-        <p class="contribute-warning">
-          <strong>公开仓库不等于匿名：</strong>
-          提交前请删除或不可逆遮盖姓名、工号、手机号、邮箱、身份证号、银行卡号、聊天头像、
-          二维码和可识别的客户信息。不要把未遮盖的原件留在 Git 历史中。
-        </p>
-      </div>
-    </div>
-  </section>
-
   <section id="call" class="dark">
     <div class="wrap">
       <div class="kicker kicker-light">
@@ -939,6 +675,7 @@ onBeforeUnmount(() => {
       </div>
     </div>
   </section>
+  </main>
 
   <footer class="foot">
     <div class="wrap foot-inner">
@@ -961,7 +698,6 @@ onBeforeUnmount(() => {
       </p>
     </div>
   </footer>
-  </main>
 
   <div
     id="toast"
