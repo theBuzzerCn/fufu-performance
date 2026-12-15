@@ -1,0 +1,22 @@
+{
+  "name": "fufu-performance-vue",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "predev": "npm run prepare:submissions",
+    "dev": "vite",
+    "prebuild": "npm run prepare:submissions",
+    "build": "vite build",
+    "preview": "vite preview",
+    "prepare:submissions": "node scripts/prepare-submissions.mjs",
+    "validate:submissions": "node scripts/prepare-submissions.mjs --check"
+  },
+  "dependencies": {
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "vite": "^6.0.5"
+  }
+}

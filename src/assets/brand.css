@@ -1,0 +1,720 @@
+/* FFCS blue-and-white theme
+   Brand blue is sampled from the supplied official transparent logo: #006db8. */
+:root {
+  --brand: #006db8;
+  --brand-strong: #005a9c;
+  --brand-deep: #003b70;
+  --brand-navy: #00284d;
+  --brand-bright: #2e9bd8;
+  --brand-ice: #9ddcff;
+  --brand-line: #c5dceb;
+  --brand-surface: #f4f9fd;
+
+  /* Map the original design tokens onto the FFCS palette. */
+  --ink: var(--brand-deep);
+  --ink-2: #004982;
+  --ink-3: #005b9c;
+  --paper: var(--brand-surface);
+  --paper-2: #e3f1fb;
+  --red: var(--brand);
+  --red-deep: var(--brand-deep);
+  --yellow: var(--brand-ice);
+  --cream: #f7fbff;
+  --grey: #607b93;
+}
+
+html {
+  background: #eaf4fb;
+}
+
+body {
+  background: #eaf4fb;
+  color: #18364f;
+}
+
+::selection {
+  background: var(--brand);
+  color: #fff;
+}
+
+mark {
+  background: linear-gradient(180deg, transparent 45%, #a9e0ff 45%, #a9e0ff 94%, transparent 94%);
+  color: #003b70;
+}
+
+/* ---------- Ticker ---------- */
+.ticker {
+  background: #e2f2fd;
+  color: #004a86;
+  border-color: #9fc6df;
+}
+
+.ticker-mid {
+  background: var(--brand-strong);
+  color: #fff;
+  border-color: #003b70;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.055) 0 2px, transparent 2px 28px),
+    radial-gradient(900px 560px at 88% 0%, rgba(81, 183, 235, 0.52), transparent 62%),
+    radial-gradient(760px 480px at 0% 100%, rgba(0, 40, 77, 0.45), transparent 66%),
+    linear-gradient(135deg, #003f78 0%, #006db8 55%, #147fbd 100%);
+}
+
+.hero-noise {
+  opacity: 0.42;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+}
+
+.sticker {
+  border-color: rgba(255, 255, 255, 0.75);
+  background: rgba(0, 50, 96, 0.42);
+  box-shadow: 4px 4px 0 rgba(0, 40, 77, 0.45);
+}
+
+.sticker-red {
+  background: #fff;
+  border-color: #fff;
+  color: var(--brand-strong);
+  box-shadow: 4px 4px 0 #83c9f2;
+}
+
+.sticker-outline {
+  background: rgba(0, 45, 88, 0.2);
+  color: #d8f1ff;
+  border-color: #bfe6ff;
+}
+
+.hero-brand {
+  align-items: center;
+  margin-top: 12px;
+  font-size: initial;
+  line-height: 1;
+  letter-spacing: normal;
+}
+
+.brand-plate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: min(390px, 100%);
+  padding: 24px 38px 22px;
+  background: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 10px 10px 0 rgba(0, 40, 77, 0.42);
+}
+
+.ffcs-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.brand-rule {
+  background: repeating-linear-gradient(135deg, #fff 0 11px, #76c6f2 11px 22px);
+  border-color: #fff;
+}
+
+.hero-slogan {
+  color: #fff;
+}
+
+.hero-slogan em {
+  background: #fff;
+  color: var(--brand-strong);
+  box-shadow: 5px 5px 0 #74c4f0;
+}
+
+.hero-sub {
+  color: #d9effd;
+}
+
+.hero-sub b {
+  color: #fff;
+}
+
+.btn {
+  border-radius: 3px;
+}
+
+.btn-solid {
+  background: #fff;
+  color: var(--brand-strong);
+  box-shadow: 5px 5px 0 #003b70;
+}
+
+.btn-solid:hover {
+  background: #eef8ff;
+  box-shadow: 8px 8px 0 #003b70;
+}
+
+.btn-line {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.72);
+}
+
+.btn-line:hover {
+  background: #fff;
+  color: var(--brand-strong);
+  border-color: #fff;
+}
+
+.btn-mini {
+  color: var(--brand-strong);
+  border-color: var(--brand);
+}
+
+.btn-mini:hover {
+  background: var(--brand);
+  color: #fff;
+}
+
+.hero-badges {
+  border-top-color: rgba(255, 255, 255, 0.34);
+}
+
+.badge {
+  border-right-color: rgba(255, 255, 255, 0.2);
+}
+
+.badge strong {
+  color: #fff;
+}
+
+.badge span {
+  color: #e1f3ff;
+}
+
+/* ---------- Shared sections ---------- */
+.paper {
+  background: var(--brand-surface);
+  color: #18364f;
+}
+
+.dark {
+  background:
+    radial-gradient(900px 520px at 100% 0%, rgba(50, 159, 216, 0.36), transparent 62%),
+    radial-gradient(700px 460px at 0% 100%, rgba(0, 40, 77, 0.36), transparent 66%),
+    linear-gradient(135deg, #003d73 0%, #005a9c 58%, #006db8 100%);
+  color: #f7fbff;
+}
+
+.paper + .dark,
+.dark + .paper {
+  border-top-color: #b9d5e8;
+}
+
+.kicker {
+  color: var(--brand-strong);
+}
+
+.kicker-light {
+  color: #c8ebff;
+}
+
+.kicker-num {
+  background: var(--brand);
+  color: #fff;
+}
+
+.kicker-light .kicker-num {
+  background: #bfe6ff;
+  color: var(--brand-deep);
+}
+
+.h2 {
+  color: inherit;
+}
+
+.h2-light {
+  color: #fff;
+}
+
+.lede {
+  color: #405f78;
+}
+
+.lede-light {
+  color: #d3e9f8;
+}
+
+/* ---------- Conditions ---------- */
+.tri-card {
+  background: #fff;
+  border-color: var(--brand-line);
+  box-shadow: 6px 6px 0 #c9deed;
+}
+
+.tri-card:hover {
+  box-shadow: 9px 9px 0 #58afe1;
+}
+
+.tri-index {
+  background: var(--brand);
+  color: #fff;
+}
+
+.tri-card p {
+  color: #405f78;
+}
+
+.tri-card strong {
+  color: var(--brand-strong);
+}
+
+.stamp {
+  border-color: var(--brand);
+  background: #e7f4fd;
+}
+
+.stamp-word {
+  color: var(--brand);
+  border-color: var(--brand);
+}
+
+.stamp p {
+  color: #22445f;
+}
+
+.stamp strong {
+  color: var(--brand-deep);
+}
+
+/* ---------- Tricks ---------- */
+.tricks {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.trick {
+  background: rgba(0, 43, 81, 0.48);
+}
+
+.trick:hover {
+  background: rgba(0, 54, 101, 0.72);
+}
+
+.trick-num {
+  color: #aee3ff;
+}
+
+.trick h3 {
+  color: #fff;
+}
+
+.trick p {
+  color: #d3e9f8;
+}
+
+.trick-tag {
+  background: rgba(157, 220, 255, 0.12);
+  border-color: rgba(166, 225, 255, 0.58);
+  color: #d8f1ff;
+}
+
+/* ---------- Questions ---------- */
+.ask {
+  background: #fff;
+  border-left-color: var(--brand);
+  border-top-color: var(--brand-line);
+  border-right-color: var(--brand-line);
+  border-bottom-color: var(--brand-line);
+  box-shadow: 0 4px 14px rgba(0, 72, 125, 0.06);
+}
+
+.ask-q {
+  background: var(--brand);
+  color: #fff;
+}
+
+.ask p {
+  color: #23435d;
+}
+
+.ask strong {
+  color: var(--brand-strong);
+}
+
+.ask-foot {
+  color: #5a758d;
+  border-left-color: #9fc4dd;
+}
+
+/* ---------- Calculator ---------- */
+.calc {
+  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(0, 37, 70, 0.2);
+}
+
+.calc-fields {
+  background: rgba(255, 255, 255, 0.065);
+  border-right-color: rgba(255, 255, 255, 0.2);
+}
+
+.field > span {
+  color: #d7ebf9;
+}
+
+.field input {
+  background: rgba(0, 37, 70, 0.72);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #bce9ff;
+}
+
+.field input:focus {
+  border-color: #aee3ff;
+  box-shadow: 0 0 0 3px rgba(157, 220, 255, 0.22);
+}
+
+.calc-out {
+  background:
+    radial-gradient(500px 260px at 100% 0%, rgba(49, 161, 219, 0.48), transparent 65%),
+    rgba(0, 34, 65, 0.72);
+}
+
+.out-main {
+  border-bottom-color: rgba(255, 255, 255, 0.3);
+}
+
+.out-label {
+  color: #c5e4f8;
+}
+
+.out-main strong {
+  color: #fff;
+}
+
+.out-grid > div {
+  border-bottom-color: rgba(255, 255, 255, 0.16);
+  color: #c9e5f8;
+}
+
+.out-grid b {
+  color: #fff;
+}
+
+.out-foot {
+  color: #acd2ea;
+}
+
+.formula {
+  border-left-color: #aee3ff;
+  background: rgba(157, 220, 255, 0.13);
+}
+
+.formula-label,
+.formula b {
+  color: #d4f1ff;
+}
+
+.formula p {
+  color: #e0eff9;
+}
+
+/* ---------- Legal notes ---------- */
+.note {
+  background: #fff;
+  border-color: var(--brand-line);
+  border-top-color: var(--brand);
+  box-shadow: 4px 4px 0 rgba(0, 72, 125, 0.1);
+}
+
+.note:hover {
+  box-shadow: 6px 8px 0 rgba(0, 109, 184, 0.22);
+}
+
+.note-tag {
+  background: #d6effe;
+  color: var(--brand-strong);
+}
+
+.note p {
+  color: #2d4b64;
+}
+
+.note strong {
+  color: var(--brand-strong);
+}
+
+/* ---------- Action steps ---------- */
+.steps li,
+.steps li:first-child {
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.step-n {
+  -webkit-text-stroke-color: #9ddcff;
+}
+
+.steps h3 {
+  color: #fff;
+}
+
+.steps p {
+  color: #d3e9f8;
+}
+
+.steps b {
+  color: #bce9ff;
+}
+
+.warn {
+  background: rgba(157, 220, 255, 0.14);
+  border-color: rgba(174, 227, 255, 0.62);
+  color: #e1f2fd;
+}
+
+.warn strong {
+  color: #fff;
+}
+
+/* ---------- Evidence checklist ---------- */
+.bar-track {
+  background: #d9e9f4;
+  border-color: var(--brand);
+}
+
+#barFill {
+  background: repeating-linear-gradient(135deg, var(--brand) 0 6px, #2b97d2 6px 12px);
+}
+
+.bar-text {
+  color: var(--brand-strong);
+}
+
+.bar-text.complete {
+  color: var(--brand-deep);
+}
+
+.proof-grid {
+  border-color: var(--brand);
+}
+
+.pf {
+  border-color: var(--brand);
+  background: #fff;
+  color: #25445e;
+}
+
+.pf:hover {
+  background: #eaf5fd;
+}
+
+.pf input {
+  border-color: var(--brand);
+  background: #fff;
+}
+
+.pf input:checked {
+  background: var(--brand);
+}
+
+.pf input:checked + span {
+  color: #58748c;
+}
+
+.proof-tip {
+  background: linear-gradient(135deg, #003b70, #0063a8);
+  color: #d7ebf9;
+  border-left-color: #9ddcff;
+}
+
+.proof-tip b {
+  color: #bfe7ff;
+}
+
+.proof-tip strong {
+  color: #fff;
+}
+
+/* ---------- Hotlines ---------- */
+.phone {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(0, 40, 77, 0.18);
+}
+
+.phone:hover {
+  border-color: #aee3ff;
+  background: rgba(157, 220, 255, 0.14);
+}
+
+.phone strong {
+  color: #fff;
+}
+
+.phone span {
+  color: #d1e9f8;
+}
+
+.phones-note {
+  color: #c5e1f3;
+}
+
+.phones-note b {
+  color: #fff;
+}
+
+/* ---------- Closing ---------- */
+.closing {
+  background:
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.065) 0 2px, transparent 2px 24px),
+    linear-gradient(135deg, var(--brand) 0%, #0083ce 100%);
+  color: #fff;
+  border-top-color: #003b70;
+}
+
+.closing h2 span {
+  color: #c3ebff;
+}
+
+.closing p {
+  color: #e2f3ff;
+}
+
+.closing .btn-solid {
+  background: #fff;
+  color: var(--brand-strong);
+  box-shadow: 5px 5px 0 #003b70;
+}
+
+.closing .btn-solid:hover {
+  background: #eef8ff;
+  box-shadow: 8px 8px 0 #003b70;
+}
+
+.closing .btn-line {
+  border-color: rgba(255, 255, 255, 0.78);
+  color: #fff;
+}
+
+.closing .btn-line:hover {
+  background: #fff;
+  color: var(--brand-strong);
+}
+
+/* ---------- Footer and toast ---------- */
+.foot {
+  background: var(--brand-navy);
+  border-top-color: rgba(255, 255, 255, 0.14);
+}
+
+.foot-main {
+  color: #dcefff;
+}
+
+.foot-note {
+  color: #9fc1da;
+}
+
+.foot-note strong {
+  color: #d9effd;
+}
+
+.toast {
+  background: var(--brand-deep);
+  color: #fff;
+  border-color: #aee3ff;
+  box-shadow: 6px 6px 0 rgba(0, 109, 184, 0.65);
+}
+
+/* ---------- Responsive adjustments ---------- */
+@media (max-width: 1000px) {
+  .calc-fields {
+    border-bottom-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .badge:nth-child(3),
+  .badge:nth-child(4) {
+    border-top-color: rgba(255, 255, 255, 0.2);
+  }
+}
+
+@media (max-width: 720px) {
+  .brand-plate {
+    width: min(280px, 100%);
+    padding: 19px 27px 17px;
+    box-shadow: 7px 7px 0 rgba(0, 40, 77, 0.42);
+  }
+
+  .brand-rule {
+    margin-top: 22px;
+  }
+
+  .tri-card {
+    box-shadow: 5px 5px 0 #c9deed;
+  }
+}
+
+/* ---------- Print ---------- */
+@media print {
+  body {
+    background: #fff;
+    color: #17354f;
+  }
+
+  .hero,
+  .dark,
+  .closing {
+    background: #fff !important;
+    color: #17354f !important;
+  }
+
+  .hero-slogan,
+  .h2,
+  .h2-light,
+  .badge strong,
+  .trick h3,
+  .steps h3,
+  .closing h2,
+  .phone strong {
+    color: #004a86 !important;
+  }
+
+  .hero-sub,
+  .lede,
+  .lede-light,
+  .trick p,
+  .steps p,
+  .phones-note,
+  .closing p,
+  .out-foot,
+  .foot-note,
+  .badge span,
+  .phone span,
+  .out-grid > div,
+  .formula p {
+    color: #34536d !important;
+  }
+
+  .hero-slogan em {
+    background: #e8f4fc !important;
+    color: #004a86 !important;
+  }
+
+  .brand-plate {
+    border-color: #b8d4e7 !important;
+    box-shadow: none !important;
+  }
+
+  .tri-card,
+  .note,
+  .pf,
+  .phone,
+  .calc,
+  .ask,
+  .formula,
+  .warn,
+  .proof-tip {
+    border-color: #a4c5dc !important;
+    box-shadow: none !important;
+  }
+
+  .trick,
+  .tricks {
+    background: #fff !important;
+    border-color: #bfd7e8 !important;
+  }
+}

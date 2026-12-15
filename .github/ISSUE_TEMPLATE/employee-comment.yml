@@ -1,0 +1,81 @@
+name: 员工评论与图片投稿
+description: 填写自定义昵称、评论，并直接拖入脱敏图片或 PDF。提交后由维护者审核，不会直接显示在网页。
+title: "[员工评论] "
+labels:
+  - submission
+  - pending-review
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 我们需要每个人的力量
+
+        一个人的经历可能被当作个例，一群人的经历写在一起，就会成为无法回避的共同声音。
+        说出你的遭遇不是逞强，而是让同样经历的人知道：你不是一个人。
+
+        ## 投稿前请先脱敏
+
+        这里提交的内容是公开的。请不要填写手机号、邮箱、身份证号、银行卡号、工号或住址。
+
+        图片和 PDF 上传前必须遮盖姓名、头像、二维码、签名、客户信息、内部网址等可识别内容。只添加可取消的图层不算脱敏。
+
+        提交只代表进入审核队列。维护者审核通过并整理到正式页面后，其他人才会看到。
+
+  - type: input
+    id: nickname
+    attributes:
+      label: 自定义昵称
+      description: 可以填写匿名劳动者、岗位化名或其他希望公开显示的称呼，不要填写真实姓名。
+      placeholder: 匿名员工 / 产品线员工化名
+    validations:
+      required: true
+
+  - type: textarea
+    id: comment
+    attributes:
+      label: 评论正文
+      description: 请写清本人经历、质疑或希望其他同事注意的问题。涉及他人时，请区分亲历、听说和推测。
+      placeholder: 写下你想公开说的话……
+    validations:
+      required: true
+
+  - type: dropdown
+    id: submission_kind
+    attributes:
+      label: 这条投稿包含什么
+      options:
+        - 只有文字评论
+        - 评论附带图片
+        - 评论附带图片或 PDF 材料
+    validations:
+      required: true
+
+  - type: textarea
+    id: attachments
+    attributes:
+      label: 图片或 PDF 材料
+      description: 直接把已脱敏的图片或 PDF 拖到这里，也可以粘贴截图。完成后请检查 GitHub 是否正确生成了附件链接。
+      placeholder: 上传前再次确认：姓名、头像、工号、二维码和账号都已完成不可逆遮盖。
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: 给审核者的补充说明（可选）
+      description: 可以说明图片对应月份、哪些字段是模拟数据，或哪些内容不希望通过审核。
+      placeholder: 仅用于审核说明；如果希望公开，请写进上面的评论正文。
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: 公开授权与隐私确认
+      options:
+        - label: 我确认这条投稿和附件属于本人经历、已获授权内容或可依法公开的信息。
+          required: true
+        - label: 我已检查正文、文件名和全部图片/PDF，并完成必要脱敏。
+          required: true
+        - label: 我同意维护者在审核时删减内容；审核通过后，文字和附件会公开显示在 GitHub Pages 和公开仓库中。
+          required: true
