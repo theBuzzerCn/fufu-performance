@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "issue-1",
+  "type": "comment",
+  "title": "光荣领取最低工资",
+  "displayName": "雷锋",
+  "submittedAt": "2026-12-15",
+  "body": "光荣领取最低工资",
+  "tags": [
+    "员工评论",
+    "公开投稿"
+  ],
+  "evidence": [
+    {
+      "label": "评论附图",
+      "file": "evidence/attachment-01.png"
+    },
+    {
+      "label": "评论附图",
+      "file": "evidence/attachment-02.png"
+    }
+  ],
+  "consent": true
+}
