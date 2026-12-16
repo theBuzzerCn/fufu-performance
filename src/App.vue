@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import CommentsPage from './components/CommentsPage.vue'
+import ObjectionGuidePage from './components/ObjectionGuidePage.vue'
 import {
   conditions,
   laws,
@@ -27,15 +28,20 @@ const employeeComments = computed(() =>
 function parseRoute(hash) {
   const raw = String(hash || '').replace(/^#\/?/, '')
   const [pagePart, sectionPart] = raw.split('/').filter(Boolean)
-  const page = pagePart === 'rights' ? 'rights' : 'comments'
-  const section = page === 'rights'
-    ? (sectionPart && sectionPart !== 'rights' ? sectionPart : '')
+  const page = pagePart === 'rights'
+    ? 'rights'
+    : pagePart === 'objection'
+      ? 'guide1'
+      : 'comments'
+  const section = page !== 'comments'
+    ? (sectionPart || '')
     : (pagePart === 'comments' ? (sectionPart || '') : '')
   return { page, section }
 }
 
 const route = reactive(parseRoute(window.location.hash))
 const isCommentsPage = computed(() => route.page === 'comments')
+const isGuide1Page = computed(() => route.page === 'guide1')
 const isRightsPage = computed(() => route.page === 'rights')
 
 function syncRoute() {
@@ -266,7 +272,7 @@ onBeforeUnmount(() => {
         <img src="./assets/ffcs-logo.png" alt="" />
         <span>FFCS / 绩效权益行动页</span>
       </a>
-      <span class="campaign-stamp">劳动者自发整理</span>
+      <span class="campaign-stamp">公开信息参考</span>
       <nav class="campaign-nav" aria-label="页面导航">
         <a
           class="nav-page-link"
@@ -277,10 +283,17 @@ onBeforeUnmount(() => {
         </a>
         <a
           class="nav-page-link"
+          href="#/objection"
+          :class="{ active: isGuide1Page }"
+        >
+          维权指南 1
+        </a>
+        <a
+          class="nav-page-link"
           href="#/rights"
           :class="{ active: isRightsPage }"
         >
-          维权指南
+          维权指南 2
         </a>
         <template v-if="isRightsPage">
           <span class="nav-divider" aria-hidden="true"></span>
@@ -302,6 +315,8 @@ onBeforeUnmount(() => {
     :format-date="formatSubmissionDate"
     :asset-url="publicAssetUrl"
   />
+
+  <ObjectionGuidePage v-else-if="isGuide1Page" />
 
   <main v-else class="rights-page">
   <section id="top" class="hero campaign-hero">
@@ -691,7 +706,7 @@ onBeforeUnmount(() => {
         </a>
       </p>
       <p class="foot-note">
-        本页由劳动者自发整理发布，用于普及劳动报酬相关法律规定与维权途径，不隶属于任何机构，不代表任何官方立场。
+        本页用于普及劳动报酬相关法律规定与维权途径，不隶属于任何机构，不代表任何官方立场。
         页面所列法律条文为公开法律文本摘录，金额测算为估算，<strong>仅供维权参考，不构成法律意见</strong>；
         所涉具体事实、金额与责任认定，以当事人提供的证据及劳动保障监察、仲裁机构、人民法院的处理结果为准。
         本页不收集、不存储任何个人信息。如内容与事实不符或相关争议已依法解决，请告知，我们将及时核实更正或下架。
